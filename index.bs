@@ -160,5 +160,6 @@ Model alignment, evaluations, and behavioral safeguards can help reduce these ri
 
 Mechanisms for limiting the consequences of mistakes may include constraints on permitted actions, confirmation for consequential operations, opportunities to review proposed actions, and the ability to interrupt or reverse operations where feasible. The appropriate safeguards will depend on the nature and consequences of the action, rather than requiring user confirmation for every step of an agent's workflow.
 
-Specifications should distinguish between the behavior they expect from an agent and the properties that the surrounding architecture can enforce. The reliability of an agent's interpretation of user intent should not be the sole basis for protecting users against consequential or irreversible actions.
+Specifications should distinguish between the behavior they expect from an agent and the properties that the surrounding architecture can enforce.
+Agentic browsers should protect users against consequential or irreversible actions using more reliable protections than just an LLM's interpretation of those users' intent.
 

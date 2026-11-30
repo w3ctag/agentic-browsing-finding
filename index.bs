@@ -139,7 +139,8 @@ Two structural gaps need to be clarified:
 Agent Scope and the Confused Deputy Problem {#agent-scope}
 ==========================================================
 
-Agentic browsing introduces a potential confused deputy problem when an agent exercises authority delegated by the user while processing content or instructions from untrusted sources. An agent may have access to authenticated sessions, user data, or other capabilities that a website or third-party tool does not possess. If that website or tool can influence the agent's behavior through page content, tool descriptions, or tool responses, it may be able to induce the agent to exercise the user's authority in ways the user did not intend.
+An agentic browser may become a [confused deputy](https://en.wikipedia.org/wiki/Confused_deputy_problem) if it acts on behalf of a person while processing content or instructions from untrusted sources.
+An agent may have access to authenticated sessions, user data, or other capabilities that a website or third-party tool does not possess. If that website or tool can influence the agent's behavior through page content, tool descriptions, or tool responses, it may be able to induce the agent to exercise the user's authority in ways the user did not intend.
 
 This problem is distinct from the delegation concerns described in Section 4. Even when an agent has been granted appropriately scoped authority, it must maintain the distinction between instructions from the user and information obtained from other sources. For example, a user might authorize an agent to review financial information, but content retrieved during that task could attempt to instruct the agent to transfer funds or disclose account details. The fact that the agent is authorized to access that information does not mean that the retrieved content is authorized to direct the agent's actions.
 

@@ -40,6 +40,39 @@ Boilerplate: conformance no
 		"publisher": "IACR Cryptology ePrint Archive, Report 2007/399",
 		"href": "https://eprint.iacr.org/2007/399.pdf"
 	}
+,
+  "DELEGATION-PART-ONE": {
+    "authors": ["Heather Flanagan"],
+    "title": "Acting on Behalf of Others: Delegation, Consent, and Messy Reality",
+    "date": "3 June 2025",
+    "href": "https://sphericalcowconsulting.com/2025/06/03/delegation-part-one/"
+  },
+  "DELEGATION-PART-TWO": {
+    "authors": ["Heather Flanagan"],
+    "title": "Delegation in a Multi-Actor World: It's Not Just OAuth Anymore",
+    "date": "27 June 2025",
+    "href": "https://sphericalcowconsulting.com/2025/06/27/delegation-part-two/"
+  },
+
+  "AI-BROWSER-UA": {
+    "authors": ["Heather Flanagan"],
+    "title": "When Browsers Start Acting for You: AI Browsers and the Definition of a Web User Agent",
+    "date": "24 March 2026",
+    "href": "https://sphericalcowconsulting.com/2026/03/24/when-browsers-start-acting-for-you/"
+  },
+
+  "PRIVATE-BROWSING-MODES": {
+    "authors": ["W3C Technical Architecture Group"],
+    "title": "Private Browsing Modes",
+    "publisher": "W3C TAG",
+    "href": "https://w3ctag.github.io/private-browsing-modes/"
+  },
+
+  "AGENTICWEB-WG": {
+    "title": "Agentic Web Working Group Charter (proposed)",
+    "publisher": "W3C",
+    "href": "https://w3c.github.io/charter-drafts/2026/agenticweb-wg.html"
+  }
 }
 </pre>
 

@@ -107,22 +107,106 @@ Agentic browsing risks re-opening cross-context data flows that the platform is 
 Identity Delegation and Ambient Authority {#identity-delegation}
 ================================================================
 
-Automated systems, including LLM-based agentic browsers, can make mistakes.
-If an agentic browser makes a mistake on a website while acting under a person's primary credentials,
-it could do anything the person could do,
-and the website may not be able to distinguish the person's actions from the automated actions.
-After this kind of mistake, the person may have trouble figuring out what happened
-and may not be able to convince the website to undo the damage.
+Acting on someone else's behalf is a long-standing problem in digital identity systems, which were largely built around a single user with a single identity, device, and intent [[DELEGATION-PART-ONE]].
+It is therefore better treated as a pre-existing problem that agents make harder, rather than as a problem agents invent [[DELEGATION-PART-TWO]].
 
-This creates a risk that an agent can exercise authority beyond what the user intended, including making purchases, changing account settings, sharing private information, or deleting content. The problem is not authentication alone, but the absence of clear boundaries between the user's authority and the authority delegated to the agent. Agentic browsing mechanisms should support explicit, appropriately scoped delegation and provide ways to enforce those boundaries, rather than relying solely on existing authenticated sessions or the agent's interpretation of the user's instructions.
 
-User Agent Duties and Contextual Identity {#user-agent-duties}
+Agents typically inherit the user's logged-in credentials and session state (*identity inheritance*), and may reach personalisation data, browsing history, and payment information (*extended user context*) across sites (*cross-site context*) [[WEBMCP]].
+The consequence is that an authenticated agent can make purchases, transfer funds, change account settings, share private data, or delete content, even when well-intentioned, without a distinct authorisation grant that defines what the agent is permitted to do.
+
+The relying website may be unable to distinguish actions initiated directly by the user from those performed by the agent.
+The problem is therefore not authentication alone, but the absence of a clear boundary between the user's authority and the authority delegated to the agent.
+
+The ability to delegate a user's identity to an autonomous agent should not become a default, or an implicit consequence of using an agent; 
+where such delegation is offered at all, it should require explicit, specific, scoped, and revocable intent, and should default to off.
+
+Once normalised, identity delegation is hard to walk back as it shifts the web from "the user proves it is them" toward "something acting for the user asserts it is them". 
+Consequently, this situation can make the human trivially substitutable in flows that were deliberately designed to keep a human present. 
+We demonstrate the complications that would emerge from handling delegations in two examples:
+
+## Interaction with the Digital Credentials API ## {#agent-vs-DC}
+
+The Digital Credentials API lets the user agent mediate the presentation and issuance of credentials from the user's wallet, and its model assumes a user present at the ceremony: 
+a user gesture, wallet selection, and user verification [[DIGITAL-CREDENTIALS]].
+
+That specification's provision that a user agent may delegate *coordinator* responsibilities to platform components concerns how the user agent is implemented; 
+should not mistakenly interpreted as a licence to delegate credential presentation to an autonomous agent. The two senses of "delegation" should not be conflated.
+
+Extending high-assurance credential presentation to agents that operate without a present human would remove the assumption the API relies on, and should be treated as a major new capability requiring its own security and privacy review.
+
+## Age assurance and agents ## {#agents-vs-age}
+
+Age-assurance flows likewise assume a human who is present to respond, and it is an open question how they should behave when a request arrives from, or is relayed by, an agent.
+
+This Finding does not resolve that question; it flags it as an area that needs dedicated work, and notes that the default above (that identity delegation is explicit, scoped, and not assumed) applies to it.
+
+## Authority for actions ## {#agent-authority}
+
+Authentication does not imply authority. An agent may be able to use an existing authenticated session, but access to that session does not by itself establish which actions the user has authorised the agent to perform. 
+Agentic browsing should support appropriately scoped user control over an agent’s access and actions, with safeguards that can be enforced by the relevant components.
+
+
+Under the status quo, an agent acting for a human is, roughly, treated as the human.
+Alternatives include explicitly granting an agent bounded authority, which raises the question of who is liable when it acts outside that authority, and binding that authority to a verifiable record of what the user asked for.
+Agentic browsing mechanisms should support explicit, appropriately scoped delegation and provide ways to enforce those boundaries, rather than relying solely on an existing authenticated session or on the agent's interpretation of the user's instructions.
+
+An interoperable, accountable way to answer those questions is a reasonable prerequisite for trustworthy delegation and abuse mitigation, 
+but the current landscape is fragmented across payments networks, identity vendors, token standards, and regulatory proposals.
+
+Agent identity delegation is not a settled concept, and proposals should not assume it as a precondition.
+Where agent identity is to be established for the web, the TAG suggests it be pursued through open, multi-stakeholder standardisation, 
+that it compose with rather than duplicate existing web identity primitives, and that it respect the data-minimisation and purpose-limitation expectations of the [[PRIVACY-PRINCIPLES]]; 
+broader work on agent identity, permissions, and delegation is proposed for a dedicated group [[AGENTICWEB-WG]].
+
+Consent, confirmation, and the human in the loop {#consent-confirmation}
+===========================================================================
+
+The claim that an authenticated agent can act "without any additional verification or permission" (see [[#identity-delegation]]) is true of the ambient-authority baseline, 
+but it is too flat as a description of where the ecosystem is heading, because sites and agents are beginning to define ways to demand that a human approve consequential actions.
+
+Mechanisms are emerging for this.
+[[WEBMCP]] defines a `consequentialHint` annotation that lets a site mark a tool whose execution is significant, real-world, or non-reversible, 
+e.g. booking a flight, transferring money, so that the agent or user agent can require a confirmation step before executing it, and it defines `untrustedContentHint` and `readOnlyHint` as further signals.
+Separately, a relying party can require user presence, and optionally user verification, in a Web Authentication ceremony [[WEBAUTHN-2]], 
+which treats the request as a demand that a human (not the agent alone) actually approve the authentication.
+These mechanisms behave differently against different kinds of site, so the harms differ too.
+
+* **Hostile sites:** may try to trick an agent into making purchases or disclosing PII, and may omit or misrepresent the hints above [[WEBMCP]]; they are unlikely to help an agent avoid changing settings or deleting data.
+* **Agent-unaware sites:** provide no hints at all, so a screenshot- or DOM-driven agent may *accidentally* change settings or delete data.
+* **Agent-aware sites:** can use the hints above to tell an agent which actions are consequential or hard to undo, and to require confirmation for them.
+
+Even where a confirmation is shown, three questions remain distinct, and a consequential hint can trigger a prompt without answering any of them by itself:
+
+1. whether a confirmation is requested at all;
+
+2. whether the confirmation is bound to the exact action executed, e.g. approving a $10 payment to merchant A should not authorise a later $100 call to merchant B (*approval-to-execution binding*);
+
+3. whether the executed action fits the user's original task, even unchanged arguments can be out of scope if the user asked only for a quote, not a purchase (*initial-consent scope*).
+
+Where a human wishes to remain in the loop, agentic flows should let them.
+
+This is important enough that the web already has an accessibility requirement for it: for actions carrying legal, financial, or data consequences, 
+WCAG 2.2 Success Criterion 3.3.4 Error Prevention (Legal, Financial, Data) (Level AA) requires that submissions be at least one of reversible, checked, or confirmed [[WCAG22]].
+**Agentic browsing should preserve that safety net.**
+
+Finally, verifiability of delegation is not the same as quality of consent.
+Verifiable-intent-style mechanisms can bind a user's authorisation, the agent's instructions, and the outcome into a tamper-evident record, 
+which makes the *delegation* cryptographically verifiable; they do not establish that the *initial consent* was meaningful, informed, and in scope, 
+and by prompting for such records they can normalise repeated consent requests. This is a double-edged outcome, since habituation degrades consent.
+
+The TAG suggests treating "is the delegation verifiable?" and "was the consent meaningful and in scope?" as separate questions, and designing for fewer, more meaningful consent moments rather than more frequent ones.
+
+User Agent Duties and Contextual Identity {#ua-duties}
 ==============================================================
 
-The user agent is a trustworthy agent bound by duties of [[user-agents#protection|Protection]], [[user-agents#honesty|Honesty]], and [[user-agents#loyalty|Loyalty]], as it "always puts that person's interest first" and "is not the first party" [[[privacy-principles#user-agents]]].
-An agent that handles the user's full cross-site identity to satisfy a third-party tool is acting closer to a first party than a loyal user agent.
-It also runs counter to [[privacy-principles#identity]] (present the identity the user wants per context; prevent cross-context recognition).
-Agent identity delegation is not a settled concept, and proposals should not assume it as a precondition.
+The user agent is a trustworthy agent bound by duties of Protection, Discretion, Honesty, and Loyalty: it always puts the person's interest first, and it is not the first party [[PRIVACY-PRINCIPLES]].
+
+An agent that hands a third-party tool the user's full cross-site identity is behaving more like a first party than like a loyal user agent.
+
+It also runs counter to [[PRIVACY-PRINCIPLES]] § 2.1 Identity on the Web, which asks that the user present the identity they want in a given context and that cross-context recognition be prevented.
+
+Whether a browser that acts autonomously on the user's behalf is still a "web user agent" in the architectural sense is itself an open question, 
+and one examined directly in recent analysis of AI browsers and the user-agent definition [[AI-BROWSER-UA]].
 
 Private Browsing Isolation and Memory Lifetime {#private-browsing}
 ==================================================================

@@ -60,14 +60,6 @@ Boilerplate: conformance no
     "date": "24 March 2026",
     "href": "https://sphericalcowconsulting.com/2026/03/24/when-browsers-start-acting-for-you/"
   },
-
-  "PRIVATE-BROWSING-MODES": {
-    "authors": ["W3C Technical Architecture Group"],
-    "title": "Private Browsing Modes",
-    "publisher": "W3C TAG",
-    "href": "https://w3ctag.github.io/private-browsing-modes/"
-  },
-
   "AGENTICWEB-WG": {
     "title": "Agentic Web Working Group Charter (proposed)",
     "publisher": "W3C",
